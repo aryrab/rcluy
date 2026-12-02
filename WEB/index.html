@@ -9,13 +9,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="RCL Cueros — Mates y accesorios materos">
 <meta property="og:description" content="Regalos materos en cuero para esta Navidad. Elegí tu producto y coordinamos tu pedido por WhatsApp.">
-<meta property="og:image" content="logocompleto.png">
+<meta property="og:image" content="logob.png">
 <meta property="og:locale" content="es_UY">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RCL Cueros — Mates y accesorios materos">
 <meta name="twitter:description" content="Mates, materas, combos y personalizados en cuero.">
-<meta name="twitter:image" content="logocompleto.png">
-<link rel="icon" type="image/png" href="logocompleto.png">
+<meta name="twitter:image" content="logob.png">
+<link rel="icon" type="image/png" href="logob.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Geist:wght@400;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -3488,7 +3488,7 @@ const categoriasCargadas = new Set(); // ids de categoría (ej: "mates") ya tra�
 let cargaCompletaEnMarcha = null;      // evita pedir el catálogo completo más de una vez a la vez
 
 // ---------- Caché local por categoría (para que la próxima visita cargue al instante) ----------
-function claveCache(idParte) { return "rcl_cache_" + idParte; }
+function claveCache(idParte) { return "rcl_cache_v2_" + idParte; }
 
 function guardarEnCache(idParte, lista) {
   try {
@@ -3563,7 +3563,13 @@ function normalizarProductos(datos) {
 
     if (p.personalizaciones && typeof p.personalizaciones === 'string' && p.personalizaciones.trim() !== "") {
       productoFinal.personalizable = true;
-      let tags = p.personalizaciones.split(',').map(t => t.trim().toLowerCase());
+      // Lector tolerante: acepta , ; / | o saltos de línea, ignora mayúsculas y tildes
+      let tags = p.personalizaciones
+        .split(/[,;\/|\n]+/)
+        .map(t => t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
+        .filter(Boolean);
+      // "colores", "color del cuero", "color cuero", etc. cuentan como "color"
+      if (tags.some(t => t.startsWith("color"))) tags.push("color");
 
       if (tags.includes("color")) productoFinal.opciones.push(OPCIONES_CENTRALES.color);
       if (tags.includes("guarda")) productoFinal.opciones.push(OPCIONES_CENTRALES.guarda);
